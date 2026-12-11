@@ -10,6 +10,9 @@ export type FindingId =
   | 'tesouraria_dependente'
   | 'folha_sem_registro'
   | 'multicongregacao'
+  | 'congregacoes_sem_cnpj'
+  | 'irpf_sem_comprovacao'
+  | 'previdencia_em_aberto'
   | 'patrimonio_sucessao'
   | 'crescimento_sem_controle'
   | 'nenhum_risco';
@@ -54,6 +57,23 @@ export const FINDINGS: Record<FindingId, FindingText> = {
     text: 'Cada congregação nova é um CNPJ novo, com obrigação e prestação de contas próprias. Sem consolidação, o campo inteiro não fecha em um número só.',
     solution:
       'Estratégico Multicongregação, com demonstrativo consolidado por congregação, mapa de repasses e fluxo de caixa de 60 dias.',
+  },
+  congregacoes_sem_cnpj: {
+    title: 'Congregações sem CNPJ',
+    text: 'Há congregações funcionando sem CNPJ próprio ou de filial. Conta bancária, contratos e prestação de contas dessas unidades ficam sem respaldo formal e misturados aos da sede.',
+    solution:
+      'Abertura e regularização de congregação, com CNPJ próprio ou de filial e cada nova unidade entrando na fatura no mês seguinte, nunca como cortesia.',
+  },
+  irpf_sem_comprovacao: {
+    title: 'IRPF do pastor sem comprovação',
+    text: 'O que o pastor recebe da igreja não tem comprovação formal para o Imposto de Renda. Sem informe de rendimentos, o pastor fica exposto na própria declaração e a igreja fica sem prova do que pagou.',
+    solution:
+      'Estruturação da folha pastoral, com informe de rendimentos anual e orientação sobre a declaração do pastor.',
+  },
+  previdencia_em_aberto: {
+    title: 'Previdência do pastor em aberto',
+    text: 'A contribuição do pastor ao INSS não está em dia ou é feita sobre valor menor que o recebido. Isso afeta a aposentadoria e os benefícios de quem serve, e a regularização fica mais cara com o tempo.',
+    solution: 'Levantamento e regularização das contribuições previdenciárias pastorais, com recuperação do que for possível.',
   },
   patrimonio_sucessao: {
     title: 'Patrimônio e sucessão em aberto',

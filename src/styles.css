@@ -189,3 +189,5 @@ form.card { display: grid; gap: 14px; }
   .card, .finding, .report-head { box-shadow: none; break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.group-label { font-size: 15px; font-weight: 700; color: var(--ink-2); margin: 4px 0 8px; }
+.group-label:not(:first-of-type) { margin-top: 20px; }

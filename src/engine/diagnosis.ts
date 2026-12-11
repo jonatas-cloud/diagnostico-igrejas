@@ -4,13 +4,14 @@ import type { QuestionId } from '../data/questions';
 
 export type Answers = Partial<Record<QuestionId, string>>;
 
-export type DimensionId = 'A' | 'B' | 'C' | 'D';
+export type DimensionId = 'A' | 'B' | 'C' | 'D' | 'E';
 
 export const DIMENSIONS: Record<DimensionId, { name: string; max: number; questions: QuestionId[] }> = {
   A: { name: 'Imunidade e risco fiscal', max: 35, questions: ['p7', 'p9'] },
   B: { name: 'Prestação de contas e governança', max: 30, questions: ['p8', 'p6'] },
-  C: { name: 'Operação, folha e complexidade', max: 25, questions: ['p5', 'p4'] },
+  C: { name: 'Operação, folha e complexidade', max: 25, questions: ['p5', 'p4', 'p4cnpj'] },
   D: { name: 'Urgência percebida', max: 10, questions: ['p10'] },
+  E: { name: 'Tributação e previdência do pastor', max: 16, questions: ['irpf', 'inss'] },
 };
 
 // Tabela de pontos. Resposta ausente vale o mesmo que "não sei".
@@ -21,7 +22,10 @@ export const POINTS: Partial<Record<QuestionId, Record<string, number>>> = {
   // P6 "Não sei informar" não consta da tabela original; adotado 8 (mesma proporção dos demais "não sei").
   p6: { contador_relatorio: 0, contador_guia: 4, tesoureiro_apoio: 8, tesoureiro_sozinho: 12, ninguem: 12, nao_sei: 8 },
   p5: { registrados: 0, prolabore: 6, direto: 10, sem: 2, nao_sei: 8 },
-  p4: { '1': 0, '2a5': 8, '6mais': 15, nao_sei: 10 },
+  p4: { '1': 0, '2a5': 8, '6mais': 12, nao_sei: 8 },
+  p4cnpj: { todas: 0, algumas: 3, so_sede: 3, nao_sei: 3 }, // só conta com 2 ou mais congregações
+  irpf: { sim_informe: 0, sem_informe: 5, nao_declara: 8, nao_sei: 5 }, // pulada se não há remuneração
+  inss: { em_dia: 0, parcial: 5, nao: 8, nao_sei: 5 }, // pulada se não há remuneração
   p10: { imunidade: 10, prestacao: 8, tesouraria: 6, crescimento: 7, patrimonio: 7, nao_sei: 5 },
 };
 
@@ -32,12 +36,17 @@ const MISSING_DEFAULT: Partial<Record<QuestionId, string>> = {
   p6: 'nao_sei',
   p5: 'nao_sei',
   p4: 'nao_sei',
+  p4cnpj: 'nao_sei',
+  irpf: 'nao_sei',
+  inss: 'nao_sei',
   p10: 'nao_sei',
 };
 
 export function questionPoints(answers: Answers, q: QuestionId): number {
   const table = POINTS[q];
   if (!table) return 0;
+  if (q === 'p4cnpj' && answers.p4 !== '2a5' && answers.p4 !== '6mais') return 0;
+  if ((q === 'irpf' || q === 'inss') && answers.p5 === 'sem') return 0;
   const v = answers[q] ?? MISSING_DEFAULT[q];
   return v ? (table[v] ?? 0) : 0;
 }
@@ -156,6 +165,13 @@ const FINDING_RULES: { id: FindingId; question: QuestionId; when: (a: Answers) =
   },
   { id: 'folha_sem_registro', question: 'p5', when: (a) => a.p5 === 'direto' || a.p5 === 'prolabore' },
   { id: 'multicongregacao', question: 'p4', when: (a) => a.p4 === '2a5' || a.p4 === '6mais' },
+  {
+    id: 'congregacoes_sem_cnpj',
+    question: 'p4cnpj',
+    when: (a) => (a.p4 === '2a5' || a.p4 === '6mais') && (a.p4cnpj === 'algumas' || a.p4cnpj === 'so_sede'),
+  },
+  { id: 'irpf_sem_comprovacao', question: 'irpf', when: (a) => a.p5 !== 'sem' && (a.irpf === 'sem_informe' || a.irpf === 'nao_declara') },
+  { id: 'previdencia_em_aberto', question: 'inss', when: (a) => a.p5 !== 'sem' && (a.inss === 'parcial' || a.inss === 'nao') },
   { id: 'patrimonio_sucessao', question: 'p10', when: (a) => a.p10 === 'patrimonio' },
   { id: 'crescimento_sem_controle', question: 'p10', when: (a) => a.p10 === 'crescimento' },
 ];

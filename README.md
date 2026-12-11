@@ -1,7 +1,7 @@
 # Diagnóstico Toledo — Sessão de Qualificação
 
 App web (React + TypeScript + Vite) usado pelo SDR durante a call de qualificação com igrejas.
-10 perguntas, score de criticidade determinístico (sem IA, sem backend, sem chave de API) e exportação em PDF.
+12 perguntas (10 quando a igreja não remunera o pastor), score de criticidade determinístico (sem IA, sem backend, sem chave de API) e exportação em PDF.
 
 ## Rodar
 ```bash
@@ -49,3 +49,12 @@ O botão "Enviar por e-mail" tenta, nesta ordem:
    `RESEND_API_KEY`, `EMAIL_FROM`, e opcionalmente `EMAIL_COPIA` e `LEADS_WEBHOOK_URL`.
 2. **Compartilhamento do celular** com o PDF anexado (Gmail, Outlook, WhatsApp), quando o envio automático não está ativo.
 3. **Download do PDF + e-mail com a mensagem pronta** (mailto) e botão para copiar o texto, no computador.
+
+## Perguntas de congregações/CNPJ, IRPF e INSS (dez/2026)
+- P4 virou "Quantas congregações sua igreja possui e quais delas possuem CNPJ?", com dois grupos de toque na mesma tela.
+  Quantidade: 1 = 0, 2 a 5 = 8, 6 ou mais = 12, não sei = 8. CNPJ (só com 2 ou mais): todas = 0, algumas = 3, só a sede = 3, não sei = 3.
+- Novas P6 (IRPF do pastor) e P7 (INSS do pastor), de 0 a 8 pontos cada, na dimensão E "Tributação e previdência do pastor" (máx. 16).
+  São puladas quando a P5 é "Não há remuneração hoje".
+- Máximo total de 116 pontos, convertido para 0 a 100. As faixas não mudaram.
+- Novos achados: Congregações sem CNPJ, IRPF do pastor sem comprovação, Previdência do pastor em aberto.
+- Os ids internos das perguntas antigas não mudaram (p6 ainda é "quem fecha a contabilidade"); o número exibido vem da posição.

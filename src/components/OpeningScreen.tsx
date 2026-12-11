@@ -8,9 +8,11 @@ interface Props {
   onChange: (church: string, city: string) => void;
   onLead: (lead: Lead) => void;
   onStart: () => void;
+  total: number;
 }
 
-export default function OpeningScreen({ church, city, lead, onChange, onLead, onStart }: Props) {
+export default function OpeningScreen({ church, city, lead, onChange, onLead, onStart, total }: Props) {
+  const minutes = Math.ceil((total * 18) / 60);
   const emailInvalid = lead.email.trim() !== '' && !isEmail(lead.email);
   return (
     <>
@@ -18,7 +20,7 @@ export default function OpeningScreen({ church, city, lead, onChange, onLead, on
         <div className="hero-inner">
           <img className="hero-logo" src={BRAND.logoNegativa} alt={BRAND.nome} />
           <h1>Diagnóstico de Imunidade e Prestação de Contas</h1>
-          <p className="subtitle">10 perguntas, 3 minutos</p>
+          <p className="subtitle">{total} perguntas, {minutes} minutos</p>
         </div>
       </header>
       <main className="screen opening">

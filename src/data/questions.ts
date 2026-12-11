@@ -1,7 +1,8 @@
 // Enunciados e alternativas exatamente conforme a especificação (seção 4).
 // `value` é a chave interna usada pelo motor de pontuação.
 
-export type QuestionId = 'p1' | 'p2' | 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p8' | 'p9' | 'p10';
+// Os ids são estáveis (o número exibido vem da posição na lista). p4cnpj, irpf e inss entraram depois.
+export type QuestionId = 'p1' | 'p2' | 'p3' | 'p4' | 'p4cnpj' | 'p5' | 'irpf' | 'inss' | 'p6' | 'p7' | 'p8' | 'p9' | 'p10';
 
 export interface Option {
   value: string;
@@ -23,7 +24,17 @@ export interface TextQuestion {
   hint: string;
 }
 
-export type Question = ChoiceQuestion | TextQuestion;
+// Pergunta com dois grupos de toque na mesma tela (congregações e CNPJ).
+export interface DoubleQuestion {
+  id: 'p4';
+  kind: 'double';
+  title: string;
+  hint: string;
+  first: { label: string; options: Option[] };
+  second: { id: 'p4cnpj'; label: string; options: Option[]; showWhen: (first: string | undefined) => boolean };
+}
+
+export type Question = ChoiceQuestion | TextQuestion | DoubleQuestion;
 
 export const NAO_SEI = 'nao_sei';
 
@@ -63,15 +74,29 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'p4',
-    kind: 'choice',
-    title: 'Quantas congregações estão no CNPJ hoje?',
-    hint: 'Conte a sede como uma. Se ele hesitar, pergunte: quantos endereços prestam contas à mesma tesouraria?',
-    options: [
-      { value: '1', label: '1' },
-      { value: '2a5', label: '2 a 5' },
-      { value: '6mais', label: '6 ou mais' },
-      { value: NAO_SEI, label: 'Não sei informar' },
-    ],
+    kind: 'double',
+    title: 'Quantas congregações sua igreja possui e quais delas possuem CNPJ?',
+    hint: 'Conte a sede como uma. Congregação com CNPJ de filial da sede conta como tendo CNPJ.',
+    first: {
+      label: 'Quantas congregações, contando a sede',
+      options: [
+        { value: '1', label: '1 (só a sede)' },
+        { value: '2a5', label: '2 a 5' },
+        { value: '6mais', label: '6 ou mais' },
+        { value: NAO_SEI, label: 'Não sei informar' },
+      ],
+    },
+    second: {
+      id: 'p4cnpj',
+      label: 'Quais delas possuem CNPJ',
+      showWhen: (v) => v === '2a5' || v === '6mais',
+      options: [
+        { value: 'todas', label: 'Todas têm CNPJ (próprio ou de filial)' },
+        { value: 'algumas', label: 'Algumas têm, outras não' },
+        { value: 'so_sede', label: 'Só a sede tem CNPJ' },
+        { value: NAO_SEI, label: 'Não sei informar' },
+      ],
+    },
   },
   {
     id: 'p5',
@@ -83,6 +108,30 @@ export const QUESTIONS: Question[] = [
       { value: 'prolabore', label: 'Só pró-labore, sem encargos completos' },
       { value: 'direto', label: 'Pagamento direto, sem registro' },
       { value: 'sem', label: 'Não há remuneração hoje' },
+      { value: NAO_SEI, label: 'Não sei informar' },
+    ],
+  },
+  {
+    id: 'irpf',
+    kind: 'choice',
+    title: 'O pastor declara no Imposto de Renda o que recebe da igreja?',
+    hint: 'Se ele hesitar, pergunte: a igreja entrega ao pastor um informe de rendimentos todo ano?',
+    options: [
+      { value: 'sim_informe', label: 'Sim, e a igreja entrega informe de rendimentos' },
+      { value: 'sem_informe', label: 'Declara, mas a igreja não entrega informe' },
+      { value: 'nao_declara', label: 'Não declara' },
+      { value: NAO_SEI, label: 'Não sei informar' },
+    ],
+  },
+  {
+    id: 'inss',
+    kind: 'choice',
+    title: 'O pastor contribui para o INSS?',
+    hint: 'Se ele hesitar, pergunte: o pastor paga o carnê ou a guia do INSS todo mês, e sobre qual valor?',
+    options: [
+      { value: 'em_dia', label: 'Sim, em dia' },
+      { value: 'parcial', label: 'Com atraso ou sobre valor menor que o recebido' },
+      { value: 'nao', label: 'Não contribui' },
       { value: NAO_SEI, label: 'Não sei informar' },
     ],
   },
@@ -153,6 +202,11 @@ export const QUESTIONS: Question[] = [
     ],
   },
 ];
+
+// Perguntas que aparecem para estas respostas (IRPF e INSS somem quando não há remuneração).
+export function visibleQuestions(answers: Partial<Record<QuestionId, string>>): Question[] {
+  return QUESTIONS.filter((q) => !((q.id === 'irpf' || q.id === 'inss') && answers.p5 === 'sem'));
+}
 
 export function optionLabel(qid: QuestionId, value: string | undefined): string {
   const q = QUESTIONS.find((x) => x.id === qid);
