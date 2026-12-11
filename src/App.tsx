@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { QUESTIONS } from './data/questions';
+import { EMPTY_LEAD, Lead, newDiagnosisCode } from './data/lead';
 import { Answers, diagnose } from './engine/diagnosis';
 import OpeningScreen from './components/OpeningScreen';
 import QuestionScreen from './components/QuestionScreen';
@@ -8,22 +9,28 @@ import ResultScreen from './components/ResultScreen';
 export interface Session {
   church: string;
   city: string;
+  lead: Lead;
+  code: string;
   answers: Answers;
   step: number; // -1 = abertura, 0..9 = perguntas, 10 = resultado
   finishedAt?: string; // ISO
 }
 
 const KEY = 'diagnostico-toledo-v1';
-const EMPTY: Session = { church: '', city: '', answers: {}, step: -1 };
+const empty = (): Session => ({ church: '', city: '', lead: EMPTY_LEAD, code: '', answers: {}, step: -1 });
 
 function load(): Session {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...EMPTY, ...JSON.parse(raw) };
+    if (raw) {
+      const s = { ...empty(), ...JSON.parse(raw) } as Session;
+      s.lead = { ...EMPTY_LEAD, ...s.lead };
+      return s;
+    }
   } catch {
     /* sem armazenamento: começa do zero */
   }
-  return EMPTY;
+  return empty();
 }
 
 export default function App() {
@@ -48,17 +55,20 @@ export default function App() {
     setS((prev) => ({
       ...prev,
       step,
+      code: prev.code || newDiagnosisCode(),
       finishedAt: step >= QUESTIONS.length ? new Date().toISOString() : prev.finishedAt,
     }));
 
-  const restart = () => setS(EMPTY);
+  const setLead = (lead: Lead) => setS((p) => ({ ...p, lead }));
 
   if (s.step < 0) {
     return (
       <OpeningScreen
         church={s.church}
         city={s.city}
+        lead={s.lead}
         onChange={(church, city) => setS((p) => ({ ...p, church, city }))}
+        onLead={setLead}
         onStart={() => goTo(0)}
       />
     );
@@ -92,9 +102,12 @@ export default function App() {
       answers={s.answers}
       church={s.church}
       city={s.city}
+      lead={s.lead}
+      code={s.code}
       finishedAt={s.finishedAt ? new Date(s.finishedAt) : new Date()}
+      onLead={setLead}
       onReview={() => goTo(QUESTIONS.length - 1)}
-      onRestart={restart}
+      onRestart={() => setS(empty())}
     />
   );
 }

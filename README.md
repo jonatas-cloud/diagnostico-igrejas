@@ -32,3 +32,20 @@ npm run build:single # um único index.html autocontido (pasta dist-single/), fu
 - Projeto Vercel importado deste repositório (framework Vite, build `npm run build`, saída `dist/`), configurado em `vercel.json`.
 - Domínio: `diagnostico-igrejas.grupotoledo.app.br` (cada projeto do Grupo Toledo ganha um subdomínio de `grupotoledo.app.br`).
 - Todo push na branch `main` publica automaticamente.
+
+## Identidade visual
+Cores e logos seguem o Guia de Uso da Marca e a apresentação institucional: verde-escuro `#04372E`, verde-limão `#43D204`,
+fonte Inter (embutida via @fontsource, funciona offline) e as logos oficiais em `src/assets/`. Dados de contato do escritório
+ficam em `src/data/brand.ts`.
+
+## Dados do contato (lead)
+A tela de abertura coleta nome do contato, e-mail e WhatsApp (todos opcionais). Eles aparecem no cabeçalho da tela e do PDF,
+junto com o cargo (P1) e um código único do diagnóstico (ex.: `DT-20261211-7K2Q`), que também vai no rodapé do PDF e no e-mail.
+
+## Envio por e-mail
+O botão "Enviar por e-mail" tenta, nesta ordem:
+1. **Envio automático** pela função `api/enviar-diagnostico.ts` (Vercel + Resend), com o PDF anexado, cópia oculta para o escritório
+   e, opcionalmente, os dados do lead enviados para uma base via webhook. Fica desligada até configurar na Vercel:
+   `RESEND_API_KEY`, `EMAIL_FROM`, e opcionalmente `EMAIL_COPIA` e `LEADS_WEBHOOK_URL`.
+2. **Compartilhamento do celular** com o PDF anexado (Gmail, Outlook, WhatsApp), quando o envio automático não está ativo.
+3. **Download do PDF + e-mail com a mensagem pronta** (mailto) e botão para copiar o texto, no computador.

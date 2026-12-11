@@ -1,15 +1,16 @@
 import type { Diagnosis } from '../engine/diagnosis';
 
 export default function ScoreCard({ d }: { d: Diagnosis }) {
+  const darkText = d.band.label === 'Moderado';
   return (
     <section className="card score-card" data-pdf-block>
-      <h3>Score de criticidade</h3>
+      <h3><span className="tag">01</span> Score de criticidade</h3>
       <div className="score-row">
-        <div className="score-number" style={{ color: d.band.label === 'Moderado' ? '#0B1F3A' : d.band.color }}>
+        <div className="score-number" style={{ color: darkText ? 'var(--ink)' : d.band.color }}>
           {d.score}
           <small>de 100</small>
         </div>
-        <span className="band-pill" style={{ background: d.band.color, color: d.band.label === 'Moderado' ? '#0B1F3A' : '#fff' }}>
+        <span className="band-pill" style={{ background: d.band.color, color: darkText ? 'var(--ink)' : '#fff' }}>
           {d.band.label}
         </span>
       </div>
